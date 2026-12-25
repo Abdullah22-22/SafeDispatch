@@ -1,0 +1,38 @@
+from fleet.domain.grid import Grid
+from fleet.domain.order import Order, OrderStatus
+from fleet.domain.position import Position
+from fleet.domain.robot import Robot, RobotStatus
+from fleet.services.simulation import Simulation
+
+
+# One street, one robot and one order
+def make_simulation() -> Simulation:
+    grid = Grid(["....."])
+    robot = Robot(id=1, position=Position(0, 0), battery=100)
+    order = Order(
+        id=1,
+        pickup=Position(2, 0),
+        dropoff=Position(4, 0),
+        created_tick=0,
+    )
+    return Simulation(grid, robots=[robot], orders=[order])
+
+
+def test_step_increases_tick():
+    simulation = make_simulation()
+    simulation.step()
+    assert simulation.tick == 1
+
+
+def test_idle_robot_takes_waiting_order():
+    simulation = make_simulation()
+    simulation.step()
+    assert simulation.robots[0].status == RobotStatus.TO_PICKUP
+    assert simulation.orders[0].status == OrderStatus.ASSIGNED
+
+
+def test_robot_moves_one_cell_each_step():
+    simulation = make_simulation()
+    simulation.step()
+    assert simulation.robots[0].position == Position(1, 0)
+    assert simulation.robots[0].battery == 99
