@@ -53,3 +53,33 @@ def test_robot_delivers_order():
     assert simulation.robots[0].position == Position(4, 0)
     assert simulation.orders[0].status == OrderStatus.DELIVERED
     assert simulation.robots[0].status == RobotStatus.IDLE
+
+
+def test_robot_charges_when_it_reaches_the_charger():
+    grid = Grid(["...C."])
+    robot = Robot(id=1, position=Position(0, 0), battery=15)
+    simulation = Simulation(grid, robots=[robot], orders=[])
+    for _ in range(3):
+        simulation.step()
+    assert robot.position == Position(3, 0)
+    assert robot.status == RobotStatus.CHARGING
+
+
+def test_full_robot_becomes_idle():
+    grid = Grid(["...C."])
+    robot = Robot(
+        id=1, position=Position(3, 0), battery=95, status=RobotStatus.CHARGING
+    )
+    simulation = Simulation(grid, robots=[robot], orders=[])
+    simulation.step()
+    assert robot.battery == 100
+    assert robot.status == RobotStatus.IDLE
+
+
+def test_low_battery_robot_goes_to_charger():
+    grid = Grid(["...C."])
+    robot = Robot(id=1, position=Position(0, 0), battery=15)
+    simulation = Simulation(grid, robots=[robot], orders=[])
+    simulation.step()
+    assert robot.status == RobotStatus.TO_CHARGER
+    assert robot.position == Position(1, 0)

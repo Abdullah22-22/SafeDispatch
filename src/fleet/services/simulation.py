@@ -1,10 +1,14 @@
 from fleet.algorithms.pathfinding import bfs
-from fleet.config import BATTERY_PER_STEP
 from fleet.domain.grid import Grid
 from fleet.domain.order import Order, OrderStatus
 from fleet.domain.position import Position
 from fleet.domain.robot import Robot, RobotStatus
-
+from fleet.config import (
+    BATTERY_PER_STEP,
+    CHARGE_PER_TICK,
+    CHARGE_THRESHOLD,
+    MAX_BATTERY,
+)
 
 # =========================
 # SIMULATION CLASS
@@ -27,6 +31,8 @@ class Simulation:
 
     # Run one moment of time
     def step(self) -> None:
+        self._charge_robots()
+        self._send_robots_to_charger()
         self._assign_orders()
         self._move_robots()
         self._handle_arrivals()
@@ -60,7 +66,7 @@ class Simulation:
         robot.current_order = order
         order.status = OrderStatus.ASSIGNED
 
-    # Move every robot one cell along its path Move every robot one cell along its path
+    # Move every robot one cell along its path
     def _move_robots(self) -> None:
         for robot in self.robots:
             path = self._paths[robot.id]
@@ -76,6 +82,8 @@ class Simulation:
                 self._pick_up_order(robot)
             elif has_arrived and robot.status == RobotStatus.TO_DROPOFF:
                 self._deliver_order(robot)
+            elif has_arrived and robot.status == RobotStatus.TO_CHARGER:
+                robot.status = RobotStatus.CHARGING
 
     # Take the order and plan the path to the dropoff
     def _pick_up_order(self, robot: Robot) -> None:
@@ -90,3 +98,33 @@ class Simulation:
         robot.current_order.status = OrderStatus.DELIVERED
         robot.current_order = None
         robot.status = RobotStatus.IDLE
+
+    # Send idle robots with low battery to a charger
+    def _send_robots_to_charger(self) -> None:
+        for robot in self.robots:
+            is_low = robot.battery < MAX_BATTERY * CHARGE_THRESHOLD
+            if robot.status == RobotStatus.IDLE and is_low:
+                path = self._find_charger_path(robot)
+                if path is not None:
+                    self._paths[robot.id] = path[1:]
+                    robot.status = RobotStatus.TO_CHARGER
+
+    # Find the shortest path to a charger
+    def _find_charger_path(self, robot: Robot) -> list[Position] | None:
+        best_path = None
+        for charger in self.grid.chargers:
+            path = bfs(self.grid, robot.position, charger)
+            if path is None:
+                continue
+            if best_path is None or len(path) < len(best_path):
+                best_path = path
+
+        return best_path
+
+    # Charge robots, and free the full ones
+    def _charge_robots(self) -> None:
+        for robot in self.robots:
+            if robot.status == RobotStatus.CHARGING:
+                robot.charge(CHARGE_PER_TICK, MAX_BATTERY)
+                if robot.battery == MAX_BATTERY:
+                    robot.status = RobotStatus.IDLE
