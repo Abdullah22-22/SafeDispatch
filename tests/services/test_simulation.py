@@ -83,3 +83,32 @@ def test_low_battery_robot_goes_to_charger():
     simulation.step()
     assert robot.status == RobotStatus.TO_CHARGER
     assert robot.position == Position(1, 0)
+
+
+def test_event_when_robot_takes_order():
+    simulation = make_simulation()
+    simulation.step()
+    assert simulation.events == ["Robot 1 takes order 1"]
+
+
+def test_event_when_order_is_picked_up():
+    simulation = make_simulation()
+    for _ in range(2):
+        simulation.step()
+    assert simulation.events == ["Robot 1 picked up order 1"]
+
+
+def test_event_when_order_is_delivered():
+    simulation = make_simulation()
+    for _ in range(4):
+        simulation.step()
+    assert simulation.events == ["Robot 1 delivered order 1"]
+
+
+def test_event_when_robot_starts_charging():
+    grid = Grid(["...C."])
+    robot = Robot(id=1, position=Position(0, 0), battery=15)
+    simulation = Simulation(grid, robots=[robot], orders=[])
+    for _ in range(3):
+        simulation.step()
+    assert simulation.events == ["Robot 1 is charging"]

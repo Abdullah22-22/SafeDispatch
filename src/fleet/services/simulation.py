@@ -23,6 +23,7 @@ class Simulation:
         self.robots = robots
         self.orders = orders
         self.tick = 0
+        self.events: list[str] = []
 
         # The cells each robot still has to visit
         self._paths: dict[int, list[Position]] = {}
@@ -31,6 +32,7 @@ class Simulation:
 
     # Run one moment of time
     def step(self) -> None:
+        self.events = []
         self._charge_robots()
         self._send_robots_to_charger()
         self._assign_orders()
@@ -65,6 +67,7 @@ class Simulation:
         robot.status = RobotStatus.TO_PICKUP
         robot.current_order = order
         order.status = OrderStatus.ASSIGNED
+        self.events.append(f"Robot {robot.id} takes order {order.id}")
 
     # Move every robot one cell along its path
     def _move_robots(self) -> None:
@@ -84,6 +87,7 @@ class Simulation:
                 self._deliver_order(robot)
             elif has_arrived and robot.status == RobotStatus.TO_CHARGER:
                 robot.status = RobotStatus.CHARGING
+                self.events.append(f"Robot {robot.id} is charging")
 
     # Take the order and plan the path to the dropoff
     def _pick_up_order(self, robot: Robot) -> None:
@@ -92,12 +96,15 @@ class Simulation:
         self._paths[robot.id] = path[1:]
         robot.status = RobotStatus.TO_DROPOFF
         order.status = OrderStatus.PICKED_UP
+        self.events.append(f"Robot {robot.id} picked up order {order.id}")
 
     # Finish the order and free the robot
     def _deliver_order(self, robot: Robot) -> None:
-        robot.current_order.status = OrderStatus.DELIVERED
+        order = robot.current_order
+        order.status = OrderStatus.DELIVERED
         robot.current_order = None
         robot.status = RobotStatus.IDLE
+        self.events.append(f"Robot {robot.id} delivered order {order.id}")
 
     # Send idle robots with low battery to a charger
     def _send_robots_to_charger(self) -> None:
