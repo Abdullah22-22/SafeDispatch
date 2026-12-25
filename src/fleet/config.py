@@ -13,3 +13,7 @@ CHARGE_THRESHOLD = 0.20
 
 # Simulation
 TICK_LIMIT = 500
+
+
+# Console
+FRAME_DELAY = 0.3
