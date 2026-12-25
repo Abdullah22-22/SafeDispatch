@@ -33,3 +33,7 @@ def test_neighbours_returns_only_walkable_cells():
 
 def test_chargers_returns_their_positions():
     assert Grid(ROWS).chargers == [Position(1, 1)]
+
+
+def test_rows_returns_the_map_lines():
+    assert Grid(ROWS).rows == ["..#", ".C."]

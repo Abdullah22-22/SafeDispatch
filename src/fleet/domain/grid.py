@@ -13,6 +13,11 @@ class Grid:
     def __init__(self, rows: list[str]) -> None:
         self._rows = rows
 
+    # Get the map lines, used to draw the map
+    @property
+    def rows(self) -> list[str]:
+        return self._rows
+
     # Check if a robot can stand here
     def is_walkable(self, position: Position) -> bool:
         return self._is_inside(position) and self._cell(position) != BLOCKED
