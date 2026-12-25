@@ -36,3 +36,20 @@ def test_robot_moves_one_cell_each_step():
     simulation.step()
     assert simulation.robots[0].position == Position(1, 0)
     assert simulation.robots[0].battery == 99
+
+
+def test_robot_picks_up_order():
+    simulation = make_simulation()
+    for _ in range(2):
+        simulation.step()
+    assert simulation.orders[0].status == OrderStatus.PICKED_UP
+    assert simulation.robots[0].status == RobotStatus.TO_DROPOFF
+
+
+def test_robot_delivers_order():
+    simulation = make_simulation()
+    for _ in range(4):
+        simulation.step()
+    assert simulation.robots[0].position == Position(4, 0)
+    assert simulation.orders[0].status == OrderStatus.DELIVERED
+    assert simulation.robots[0].status == RobotStatus.IDLE

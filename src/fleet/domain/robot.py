@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from enum import Enum
 
 from fleet.domain.position import Position
+from fleet.domain.order import Order
+from fleet.domain.position import Position
 
 
 # =========================
@@ -27,6 +29,7 @@ class Robot:
     position: Position
     battery: int
     status: RobotStatus = RobotStatus.IDLE
+    current_order: Order | None = None
 
     # Move to a new cell and use battery
     def move_to(self, position: Position, battery_cost: int) -> None:

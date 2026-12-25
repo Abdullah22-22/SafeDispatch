@@ -29,6 +29,7 @@ class Simulation:
     def step(self) -> None:
         self._assign_orders()
         self._move_robots()
+        self._handle_arrivals()
         self.tick += 1
 
     # Give each waiting order to an idle robot
@@ -47,14 +48,16 @@ class Simulation:
                 return robot
         return None
 
-    # Plan the path from the robot to the pickup
+    # Send the robot to the pickup, only if the whole trip is possible
     def _send_to_pickup(self, robot: Robot, order: Order) -> None:
-        path = bfs(self.grid, robot.position, order.pickup)
-        if path is None:
+        pickup_path = bfs(self.grid, robot.position, order.pickup)
+        dropoff_path = bfs(self.grid, order.pickup, order.dropoff)
+        if pickup_path is None or dropoff_path is None:
             return
 
-        self._paths[robot.id] = path[1:]
+        self._paths[robot.id] = pickup_path[1:]
         robot.status = RobotStatus.TO_PICKUP
+        robot.current_order = order
         order.status = OrderStatus.ASSIGNED
 
     # Move every robot one cell along its path Move every robot one cell along its path
@@ -64,3 +67,26 @@ class Simulation:
             if path:
                 next_cell = path.pop(0)
                 robot.move_to(next_cell, BATTERY_PER_STEP)
+
+    # Check which robots finished their path
+    def _handle_arrivals(self) -> None:
+        for robot in self.robots:
+            has_arrived = self._paths[robot.id] == []
+            if has_arrived and robot.status == RobotStatus.TO_PICKUP:
+                self._pick_up_order(robot)
+            elif has_arrived and robot.status == RobotStatus.TO_DROPOFF:
+                self._deliver_order(robot)
+
+    # Take the order and plan the path to the dropoff
+    def _pick_up_order(self, robot: Robot) -> None:
+        order = robot.current_order
+        path = bfs(self.grid, robot.position, order.dropoff)
+        self._paths[robot.id] = path[1:]
+        robot.status = RobotStatus.TO_DROPOFF
+        order.status = OrderStatus.PICKED_UP
+
+    # Finish the order and free the robot
+    def _deliver_order(self, robot: Robot) -> None:
+        robot.current_order.status = OrderStatus.DELIVERED
+        robot.current_order = None
+        robot.status = RobotStatus.IDLE
