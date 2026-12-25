@@ -1,7 +1,9 @@
 from fleet.domain.grid import Grid
+from fleet.domain.order import Order
 from fleet.domain.position import Position
 from fleet.domain.robot import Robot
-from fleet.interfaces.console.console_app import draw_map
+from fleet.interfaces.console.console_app import draw_map, run_console
+from fleet.services.simulation import Simulation
 
 
 def test_draw_map_shows_the_robot():
@@ -13,3 +15,12 @@ def test_draw_map_shows_the_robot():
 def test_draw_map_without_robots_shows_only_the_map():
     grid = Grid(["..C", ".#."])
     assert draw_map(grid, []) == "..C\n.#."
+
+
+def test_run_console_prints_the_delivery(capsys):
+    grid = Grid(["....."])
+    robot = Robot(id=1, position=Position(0, 0), battery=100)
+    order = Order(id=1, pickup=Position(2, 0), dropoff=Position(4, 0), created_tick=0)
+    simulation = Simulation(grid, robots=[robot], orders=[order])
+    run_console(simulation, delay=0)
+    assert "Robot 1 delivered order 1" in capsys.readouterr().out
