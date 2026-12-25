@@ -33,10 +33,4 @@ The robot does not check its battery before it takes an order, so on a long trip
 * Read robots and orders from CSV files.
 * Compare two charging strategies.
 
----
 
-### Time Spent
-
-| Name | Assigned Tasks | Time Spent (hrs) |
-|---|---|---|
-| Abdullah22-22 | Project setup, domain classes, BFS, simulation, charging, console view, tests | [Time] |
