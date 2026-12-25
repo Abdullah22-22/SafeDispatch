@@ -40,6 +40,13 @@ class Simulation:
         self._handle_arrivals()
         self.tick += 1
 
+    # Check if all orders are delivered
+    def is_finished(self) -> bool:
+        for order in self.orders:
+            if order.status != OrderStatus.DELIVERED:
+                return False
+        return True
+
     # Give each waiting order to an idle robot
     def _assign_orders(self) -> None:
         for order in self.orders:

@@ -112,3 +112,16 @@ def test_event_when_robot_starts_charging():
     for _ in range(3):
         simulation.step()
     assert simulation.events == ["Robot 1 is charging"]
+
+
+def test_simulation_is_not_finished_while_orders_are_open():
+    simulation = make_simulation()
+    simulation.step()
+    assert not simulation.is_finished()
+
+
+def test_simulation_is_finished_when_all_orders_are_delivered():
+    simulation = make_simulation()
+    for _ in range(4):
+        simulation.step()
+    assert simulation.is_finished()
