@@ -1,0 +1,15 @@
+# =========================
+# CONFIG
+# All numbers of the simulation in one place
+# =========================
+
+# Battery
+MAX_BATTERY = 100
+BATTERY_PER_STEP = 1
+
+# Charging
+CHARGE_PER_TICK = 10
+CHARGE_THRESHOLD = 0.20
+
+# Simulation
+TICK_LIMIT = 500
