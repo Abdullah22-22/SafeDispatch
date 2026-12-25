@@ -6,14 +6,17 @@
 # Battery
 MAX_BATTERY = 100
 BATTERY_PER_STEP = 1
+SAFETY_MARGIN = 5
 
 # Charging
 CHARGE_PER_TICK = 10
 CHARGE_THRESHOLD = 0.20
 
+# Dispatch
+MAX_OPTIONS = 3
+
 # Simulation
 TICK_LIMIT = 500
-
 
 # Console
 FRAME_DELAY = 0.3
