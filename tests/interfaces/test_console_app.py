@@ -18,7 +18,7 @@ def test_draw_map_without_robots_shows_only_the_map():
 
 
 def test_run_console_prints_the_delivery(capsys):
-    grid = Grid(["....."])
+    grid = Grid(["....C"])
     robot = Robot(id=1, position=Position(0, 0), battery=100)
     order = Order(id=1, pickup=Position(2, 0), dropoff=Position(4, 0), created_tick=0)
     simulation = Simulation(grid, robots=[robot], orders=[order])

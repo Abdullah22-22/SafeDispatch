@@ -3,6 +3,8 @@ from fleet.domain.grid import Grid
 from fleet.domain.order import Order, OrderStatus
 from fleet.domain.position import Position
 from fleet.domain.robot import Robot, RobotStatus
+from fleet.services.choosers import GreedyChooser
+from fleet.services.dispatch_service import DispatchService
 from fleet.config import (
     BATTERY_PER_STEP,
     CHARGE_PER_TICK,
@@ -24,6 +26,8 @@ class Simulation:
         self.orders = orders
         self.tick = 0
         self.events: list[str] = []
+        self._dispatch = DispatchService(grid, robots)
+        self._chooser = GreedyChooser()
 
         # The cells each robot still has to visit
         self._paths: dict[int, list[Position]] = {}
@@ -52,16 +56,25 @@ class Simulation:
         for order in self.orders:
             has_arrived = order.created_tick <= self.tick
             if order.status == OrderStatus.WAITING and has_arrived:
-                robot = self._find_idle_robot()
+                robot = self._choose_robot(order)
                 if robot is not None:
                     self._send_to_pickup(robot, order)
 
-    # Find the first robot without work
-    def _find_idle_robot(self) -> Robot | None:
+    # Find the robot with this id
+    def _find_robot(self, robot_id: int) -> Robot | None:
         for robot in self.robots:
-            if robot.status == RobotStatus.IDLE:
+            if robot.id == robot_id:
                 return robot
         return None
+
+    # Choose the best safe robot for this order
+    def _choose_robot(self, order: Order) -> Robot | None:
+        options = self._dispatch.safe_robot_options(order)
+        if options == []:
+            return None
+        option = self._chooser.choose(options)
+
+        return self._find_robot(option.robot_id)
 
     # Send the robot to the pickup, only if the whole trip is possible
     def _send_to_pickup(self, robot: Robot, order: Order) -> None:

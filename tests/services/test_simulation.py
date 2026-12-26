@@ -7,7 +7,7 @@ from fleet.services.simulation import Simulation
 
 # One street, one robot and one order
 def make_simulation() -> Simulation:
-    grid = Grid(["....."])
+    grid = Grid(["....C"])
     robot = Robot(id=1, position=Position(0, 0), battery=100)
     order = Order(
         id=1,
@@ -125,3 +125,23 @@ def test_simulation_is_finished_when_all_orders_are_delivered():
     for _ in range(4):
         simulation.step()
     assert simulation.is_finished()
+
+
+def test_unsafe_order_keeps_waiting():
+    grid = Grid(["C........"])
+    robot = Robot(id=1, position=Position(0, 0), battery=20)
+    order = Order(id=1, pickup=Position(8, 0), dropoff=Position(0, 0), created_tick=0)
+    simulation = Simulation(grid, robots=[robot], orders=[order])
+    simulation.step()
+    assert order.status == OrderStatus.WAITING
+
+
+def test_nearest_robot_takes_the_order():
+    grid = Grid(["C........"])
+    far_robot = Robot(id=1, position=Position(8, 0), battery=100)
+    near_robot = Robot(id=2, position=Position(2, 0), battery=100)
+    order = Order(id=1, pickup=Position(3, 0), dropoff=Position(5, 0), created_tick=0)
+    simulation = Simulation(grid, robots=[far_robot, near_robot], orders=[order])
+    simulation.step()
+    assert near_robot.current_order == order
+    assert far_robot.current_order is None
