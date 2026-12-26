@@ -6,6 +6,7 @@ from fleet.services.charging_service import (
     ChargerOption,
     make_charger_option,
     make_chargers,
+    reachable_chargers,
 )
 
 
@@ -38,3 +39,26 @@ def test_charger_is_not_an_option_without_a_path():
     charger = Charger(id=1, position=Position(4, 0), slots=2)
     robot = Robot(id=1, position=Position(0, 0), battery=100)
     assert make_charger_option(Grid(["..#.C"]), robot, charger) is None
+
+
+def test_all_reachable_chargers_are_listed():
+    chargers = make_chargers([Position(0, 0), Position(5, 0)], 1)
+    robot = Robot(id=1, position=Position(1, 0), battery=4)
+    assert reachable_chargers(Grid(["C....C"]), robot, chargers) == [
+        ChargerOption(charger_id=1, distance=1, free_slots=1),
+        ChargerOption(charger_id=2, distance=4, free_slots=1),
+    ]
+
+
+def test_charger_that_is_too_far_is_not_listed():
+    chargers = make_chargers([Position(0, 0), Position(5, 0)], 1)
+    robot = Robot(id=1, position=Position(1, 0), battery=3)
+    assert reachable_chargers(Grid(["C....C"]), robot, chargers) == [
+        ChargerOption(charger_id=1, distance=1, free_slots=1),
+    ]
+
+
+def test_no_reachable_chargers_returns_an_empty_list():
+    chargers = make_chargers([Position(0, 0)], 1)
+    robot = Robot(id=1, position=Position(1, 0), battery=0)
+    assert reachable_chargers(Grid(["C..."]), robot, chargers) == []

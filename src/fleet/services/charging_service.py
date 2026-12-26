@@ -50,3 +50,18 @@ def make_charger_option(
         distance=distance,
         free_slots=charger.free_slots,
     )
+
+
+# List the chargers that the robot can reach
+def reachable_chargers(
+    grid: Grid, robot: Robot, chargers: list[Charger]
+) -> list[ChargerOption]:
+    options = []
+
+    for charger in chargers:
+        option = make_charger_option(grid, robot, charger)
+
+        if option is not None:
+            options.append(option)
+
+    return options
