@@ -22,3 +22,11 @@ def can_complete(battery: int, needed: int) -> bool:
         return True
     else:
         return False
+
+
+# Check if the robot can reach a place with its battery
+def can_reach(battery: int, steps: int, battery_per_step: int) -> bool:
+    if battery >= steps * battery_per_step:
+        return True
+    else:
+        return False
