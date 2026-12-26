@@ -145,3 +145,31 @@ def test_nearest_robot_takes_the_order():
     simulation.step()
     assert near_robot.current_order == order
     assert far_robot.current_order is None
+
+
+def test_idle_robot_charges_when_battery_is_too_low_for_the_order():
+    grid = Grid(["C.............."])
+    robot = Robot(id=1, position=Position(2, 0), battery=25)
+    order = Order(id=1, pickup=Position(14, 0), dropoff=Position(0, 0), created_tick=0)
+    simulation = Simulation(grid, robots=[robot], orders=[order])
+    simulation.step()
+    assert robot.status == RobotStatus.TO_CHARGER
+
+
+def test_robot_delivers_the_order_after_charging():
+    grid = Grid(["C.............."])
+    robot = Robot(id=1, position=Position(2, 0), battery=25)
+    order = Order(id=1, pickup=Position(14, 0), dropoff=Position(0, 0), created_tick=0)
+    simulation = Simulation(grid, robots=[robot], orders=[order])
+    for _ in range(50):
+        simulation.step()
+    assert order.status == OrderStatus.DELIVERED
+
+
+def test_full_robot_does_not_charge_for_an_impossible_order():
+    grid = Grid(["C..#."])
+    robot = Robot(id=1, position=Position(1, 0), battery=100)
+    order = Order(id=1, pickup=Position(4, 0), dropoff=Position(4, 0), created_tick=0)
+    simulation = Simulation(grid, robots=[robot], orders=[order])
+    simulation.step()
+    assert robot.status == RobotStatus.IDLE

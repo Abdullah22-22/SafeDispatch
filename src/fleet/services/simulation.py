@@ -40,6 +40,7 @@ class Simulation:
         self._charge_robots()
         self._send_robots_to_charger()
         self._assign_orders()
+        self._prepare_idle_robots()
         self._move_robots()
         self._handle_arrivals()
         self.tick += 1
@@ -59,6 +60,14 @@ class Simulation:
                 robot = self._choose_robot(order)
                 if robot is not None:
                     self._send_to_pickup(robot, order)
+
+    # Check if an order has arrived but has no robot yet
+    def _has_waiting_order(self) -> bool:
+        for order in self.orders:
+            has_arrived = order.created_tick <= self.tick
+            if order.status == OrderStatus.WAITING and has_arrived:
+                return True
+        return False
 
     # Find the robot with this id
     def _find_robot(self, robot_id: int) -> Robot | None:
@@ -131,10 +140,23 @@ class Simulation:
         for robot in self.robots:
             is_low = robot.battery < MAX_BATTERY * CHARGE_THRESHOLD
             if robot.status == RobotStatus.IDLE and is_low:
-                path = self._find_charger_path(robot)
-                if path is not None:
-                    self._paths[robot.id] = path[1:]
-                    robot.status = RobotStatus.TO_CHARGER
+                self._send_to_charger(robot)
+
+    # Send one robot to the nearest charger
+    def _send_to_charger(self, robot: Robot) -> None:
+        path = self._find_charger_path(robot)
+        if path is not None:
+            self._paths[robot.id] = path[1:]
+            robot.status = RobotStatus.TO_CHARGER
+
+    # Charge idle robots that are not ready for a waiting order
+    def _prepare_idle_robots(self) -> None:
+        if not self._has_waiting_order():
+            return
+
+        for robot in self.robots:
+            if robot.status == RobotStatus.IDLE and robot.battery < MAX_BATTERY:
+                self._send_to_charger(robot)
 
     # Find the shortest path to a charger
     def _find_charger_path(self, robot: Robot) -> list[Position] | None:
