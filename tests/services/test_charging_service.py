@@ -62,3 +62,18 @@ def test_no_reachable_chargers_returns_an_empty_list():
     chargers = make_chargers([Position(0, 0)], 1)
     robot = Robot(id=1, position=Position(1, 0), battery=0)
     assert reachable_chargers(Grid(["C..."]), robot, chargers) == []
+
+
+def test_nearest_charger_comes_first():
+    chargers = make_chargers([Position(5, 0), Position(0, 0)], 1)
+    robot = Robot(id=1, position=Position(1, 0), battery=100)
+    options = reachable_chargers(Grid(["C....C"]), robot, chargers)
+    assert options[0].charger_id == 2
+
+
+def test_same_distance_puts_lower_charger_id_first():
+    chargers = make_chargers([Position(0, 0), Position(4, 0)], 1)
+    chargers.reverse()
+    robot = Robot(id=1, position=Position(2, 0), battery=100)
+    options = reachable_chargers(Grid(["C...C"]), robot, chargers)
+    assert options[0].charger_id == 1

@@ -52,6 +52,11 @@ def make_charger_option(
     )
 
 
+# Rank an option: nearest first, then lower id
+def charger_rank(option: ChargerOption) -> tuple[int, int]:
+    return option.distance, option.charger_id
+
+
 # List the chargers that the robot can reach
 def reachable_chargers(
     grid: Grid, robot: Robot, chargers: list[Charger]
@@ -64,4 +69,5 @@ def reachable_chargers(
         if option is not None:
             options.append(option)
 
+    options.sort(key=charger_rank)
     return options
