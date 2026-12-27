@@ -5,10 +5,13 @@ from fleet.domain.position import Position
 from fleet.domain.robot import Robot, RobotStatus
 from fleet.services.choosers import GreedyChooser
 from fleet.services.dispatch_service import DispatchService
+from fleet.domain.charger import Charger
+from fleet.services.charging_service import make_chargers
 from fleet.config import (
     BATTERY_PER_STEP,
     CHARGE_PER_TICK,
     CHARGE_THRESHOLD,
+    CHARGER_SLOTS,
     MAX_BATTERY,
 )
 
@@ -24,6 +27,7 @@ class Simulation:
         self.grid = grid
         self.robots = robots
         self.orders = orders
+        self.chargers = make_chargers(grid.chargers, CHARGER_SLOTS)
         self.tick = 0
         self.events: list[str] = []
         self._dispatch = DispatchService(grid, robots)
@@ -74,6 +78,13 @@ class Simulation:
         for robot in self.robots:
             if robot.id == robot_id:
                 return robot
+        return None
+
+    # Find the charger at this position
+    def _find_charger(self, position: Position) -> Charger | None:
+        for charger in self.chargers:
+            if position == charger.position:
+                return charger
         return None
 
     # Choose the best safe robot for this order
