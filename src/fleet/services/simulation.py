@@ -126,8 +126,21 @@ class Simulation:
             elif has_arrived and robot.status == RobotStatus.TO_DROPOFF:
                 self._deliver_order(robot)
             elif has_arrived and robot.status == RobotStatus.TO_CHARGER:
-                robot.status = RobotStatus.CHARGING
-                self.events.append(f"Robot {robot.id} is charging")
+                self._start_charging(robot)
+
+    # Start charging if the charger has a free slot
+    def _start_charging(self, robot: Robot) -> None:
+        charger = self._find_charger(robot.position)
+        if charger.free_slots > 0:
+            charger.occupy()
+            robot.status = RobotStatus.CHARGING
+            self.events.append(f"Robot {robot.id} is charging")
+
+    # Stop charging and leave the slot
+    def _stop_charging(self, robot: Robot) -> None:
+        charger = self._find_charger(robot.position)
+        charger.release()
+        robot.status = RobotStatus.IDLE
 
     # Take the order and plan the path to the dropoff
     def _pick_up_order(self, robot: Robot) -> None:
@@ -187,4 +200,4 @@ class Simulation:
             if robot.status == RobotStatus.CHARGING:
                 robot.charge(CHARGE_PER_TICK, MAX_BATTERY)
                 if robot.battery == MAX_BATTERY:
-                    robot.status = RobotStatus.IDLE
+                    self._stop_charging(robot)

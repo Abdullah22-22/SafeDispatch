@@ -173,3 +173,43 @@ def test_full_robot_does_not_charge_for_an_impossible_order():
     simulation = Simulation(grid, robots=[robot], orders=[order])
     simulation.step()
     assert robot.status == RobotStatus.IDLE
+
+
+def test_charging_robot_uses_one_slot():
+    grid = Grid(["C..."])
+    robot = Robot(id=1, position=Position(1, 0), battery=10)
+    simulation = Simulation(grid, robots=[robot], orders=[])
+    simulation.step()
+    assert simulation.chargers[0].free_slots == 0
+
+
+def test_second_robot_waits_when_the_charger_is_full():
+    grid = Grid(["C..."])
+    first = Robot(id=1, position=Position(1, 0), battery=10)
+    second = Robot(id=2, position=Position(2, 0), battery=10)
+    simulation = Simulation(grid, robots=[first, second], orders=[])
+    for _ in range(2):
+        simulation.step()
+    assert first.status == RobotStatus.CHARGING
+    assert second.status == RobotStatus.TO_CHARGER
+
+
+def test_full_robot_leaves_the_slot():
+    grid = Grid(["C..."])
+    robot = Robot(id=1, position=Position(1, 0), battery=10)
+    simulation = Simulation(grid, robots=[robot], orders=[])
+    for _ in range(11):
+        simulation.step()
+    assert robot.status == RobotStatus.IDLE
+    assert simulation.chargers[0].free_slots == 1
+
+
+def test_waiting_robot_charges_after_the_first_leaves():
+    grid = Grid(["C..."])
+    first = Robot(id=1, position=Position(1, 0), battery=10)
+    second = Robot(id=2, position=Position(2, 0), battery=10)
+    simulation = Simulation(grid, robots=[first, second], orders=[])
+    for _ in range(12):
+        simulation.step()
+    assert first.status == RobotStatus.IDLE
+    assert second.status == RobotStatus.CHARGING
