@@ -155,6 +155,7 @@ class Simulation:
     def _deliver_order(self, robot: Robot) -> None:
         order = robot.current_order
         order.status = OrderStatus.DELIVERED
+        order.delivered_tick = self.tick + 1
         robot.current_order = None
         robot.status = RobotStatus.IDLE
         self.events.append(f"Robot {robot.id} delivered order {order.id}")

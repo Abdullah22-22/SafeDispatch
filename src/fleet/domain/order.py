@@ -27,3 +27,4 @@ class Order:
     dropoff: Position
     created_tick: int
     status: OrderStatus = OrderStatus.WAITING
+    delivered_tick: int | None = None

@@ -213,3 +213,10 @@ def test_waiting_robot_charges_after_the_first_leaves():
         simulation.step()
     assert first.status == RobotStatus.IDLE
     assert second.status == RobotStatus.CHARGING
+
+
+def test_delivered_order_remembers_its_tick():
+    simulation = make_simulation()
+    for _ in range(4):
+        simulation.step()
+    assert simulation.orders[0].delivered_tick == 4
