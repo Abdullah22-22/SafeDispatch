@@ -1,4 +1,5 @@
-from fleet.agent.validator import parse_reply
+from fleet.agent.validator import find_option, parse_reply
+from fleet.services.dispatch_service import RobotOption
 
 
 def test_parse_reply_returns_a_dictionary():
@@ -16,3 +17,31 @@ def test_parse_reply_returns_none_for_empty_text():
 
 def test_parse_reply_returns_none_when_json_is_not_an_object():
     assert parse_reply('["R2"]') is None
+
+
+def make_options() -> list[RobotOption]:
+    first = RobotOption(
+        id="R1", robot_id=1, distance_to_pickup=2, battery_after_trip=80
+    )
+    second = RobotOption(
+        id="R2", robot_id=2, distance_to_pickup=5, battery_after_trip=60
+    )
+    return [first, second]
+
+
+def test_find_option_returns_the_first_option():
+    options = make_options()
+    assert find_option(options, "R1") == options[0]
+
+
+def test_find_option_returns_the_second_option():
+    options = make_options()
+    assert find_option(options, "R2") == options[1]
+
+
+def test_find_option_returns_none_for_unknown_id():
+    assert find_option(make_options(), "R9") is None
+
+
+def test_find_option_returns_none_for_empty_list():
+    assert find_option([], "R1") is None

@@ -1,5 +1,5 @@
 import json
-
+from fleet.services.dispatch_service import RobotOption
 
 # =========================
 # VALIDATOR
@@ -19,3 +19,11 @@ def parse_reply(reply: str) -> dict | None:
 
     else:
         return None
+
+
+# Find the option with this id, or None if it does not exist
+def find_option(options: list[RobotOption], choice_id: str) -> RobotOption | None:
+    for option in options:
+        if option.id == choice_id:
+            return option
+    return None
