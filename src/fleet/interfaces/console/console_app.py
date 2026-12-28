@@ -1,17 +1,18 @@
-import time
-
-from fleet.config import TICK_LIMIT
-from fleet.domain.grid import Grid
-from fleet.domain.position import Position
-from fleet.domain.robot import Robot
-from fleet.services.simulation import Simulation
-
-ROBOT = "R"
-
 # =========================
 # CONSOLE APP
 # Shows the simulation as text on the screen
 # =========================
+import time
+
+from fleet.config import TICK_LIMIT
+from fleet.domain.grid import Grid
+from fleet.domain.order import OrderStatus
+from fleet.domain.position import Position
+from fleet.domain.robot import Robot
+from fleet.services.metrics import average_delivery_time, count_orders
+from fleet.services.simulation import Simulation
+
+ROBOT = "R"
 
 
 # Check if a robot stands on this cell
@@ -47,9 +48,22 @@ def print_tick(simulation: Simulation) -> None:
     print()
 
 
+# Print the results of the whole run
+def print_results(simulation: Simulation) -> None:
+    delivered = count_orders(simulation.orders, OrderStatus.DELIVERED)
+    waiting = count_orders(simulation.orders, OrderStatus.WAITING)
+    average = average_delivery_time(simulation.orders)
+
+    print(f"Delivered: {delivered}")
+    print(f"Waiting: {waiting}")
+    print(f"Average delivery time: {average:.1f}")
+
+
 # Run the simulation until all orders are delivered
 def run_console(simulation: Simulation, delay: float) -> None:
     while not simulation.is_finished() and simulation.tick < TICK_LIMIT:
         simulation.step()
         print_tick(simulation)
         time.sleep(delay)
+
+    print_results(simulation)

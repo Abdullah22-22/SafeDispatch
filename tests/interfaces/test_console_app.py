@@ -24,3 +24,14 @@ def test_run_console_prints_the_delivery(capsys):
     simulation = Simulation(grid, robots=[robot], orders=[order])
     run_console(simulation, delay=0)
     assert "Robot 1 delivered order 1" in capsys.readouterr().out
+
+
+def test_run_console_prints_the_results(capsys):
+    grid = Grid(["....C"])
+    robot = Robot(id=1, position=Position(0, 0), battery=100)
+    order = Order(id=1, pickup=Position(2, 0), dropoff=Position(4, 0), created_tick=0)
+    run_console(Simulation(grid, robots=[robot], orders=[order]), delay=0)
+    output = capsys.readouterr().out
+    assert "Delivered: 1" in output
+    assert "Waiting: 0" in output
+    assert "Average delivery time: 4.0" in output
