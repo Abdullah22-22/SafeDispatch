@@ -237,3 +237,18 @@ def test_threshold_is_the_default_strategy():
     simulation = Simulation(Grid(["C...."]), robots=[robot], orders=[])
     simulation.step()
     assert robot.status == RobotStatus.IDLE
+
+
+def test_run_stops_when_all_orders_are_delivered():
+    simulation = make_simulation()
+    simulation.run(tick_limit=100)
+    assert simulation.is_finished()
+    assert simulation.tick == 4
+
+
+def test_run_stops_at_the_tick_limit():
+    robot = Robot(id=1, position=Position(1, 0), battery=100)
+    order = Order(id=1, pickup=Position(4, 0), dropoff=Position(4, 0), created_tick=0)
+    simulation = Simulation(Grid(["C..#."]), robots=[robot], orders=[order])
+    simulation.run(tick_limit=10)
+    assert simulation.tick == 10

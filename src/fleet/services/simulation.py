@@ -56,6 +56,11 @@ class Simulation:
         self._handle_arrivals()
         self.tick += 1
 
+    # Run until all orders are delivered or the time is over
+    def run(self, tick_limit: int) -> None:
+        while not self.is_finished() and self.tick < tick_limit:
+            self.step()
+
     # Check if all orders are delivered
     def is_finished(self) -> bool:
         for order in self.orders:
