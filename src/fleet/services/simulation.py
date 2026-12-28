@@ -1,29 +1,35 @@
 from fleet.algorithms.pathfinding import bfs
+from fleet.config import (
+    BATTERY_PER_STEP,
+    CHARGE_PER_TICK,
+    CHARGER_SLOTS,
+    MAX_BATTERY,
+)
+from fleet.domain.charger import Charger
 from fleet.domain.grid import Grid
 from fleet.domain.order import Order, OrderStatus
 from fleet.domain.position import Position
 from fleet.domain.robot import Robot, RobotStatus
+from fleet.services.charging_service import make_chargers
 from fleet.services.choosers import GreedyChooser
 from fleet.services.dispatch_service import DispatchService
-from fleet.domain.charger import Charger
-from fleet.services.charging_service import make_chargers
-from fleet.config import (
-    BATTERY_PER_STEP,
-    CHARGE_PER_TICK,
-    CHARGE_THRESHOLD,
-    CHARGER_SLOTS,
-    MAX_BATTERY,
-)
+from fleet.services.strategies import OpportunisticStrategy, ThresholdStrategy
+
 
 # =========================
 # SIMULATION CLASS
 # Runs the fleet step by step:
-# gives orders to robots and moves them
+# gives orders to robots, moves them
+# and charges them
 # =========================
-
-
 class Simulation:
-    def __init__(self, grid: Grid, robots: list[Robot], orders: list[Order]) -> None:
+    def __init__(
+        self,
+        grid: Grid,
+        robots: list[Robot],
+        orders: list[Order],
+        strategy: ThresholdStrategy | OpportunisticStrategy = ThresholdStrategy(),
+    ) -> None:
         self.grid = grid
         self.robots = robots
         self.orders = orders
@@ -32,6 +38,7 @@ class Simulation:
         self.events: list[str] = []
         self._dispatch = DispatchService(grid, robots)
         self._chooser = GreedyChooser()
+        self._strategy = strategy
 
         # The cells each robot still has to visit
         self._paths: dict[int, list[Position]] = {}
@@ -160,12 +167,14 @@ class Simulation:
         robot.status = RobotStatus.IDLE
         self.events.append(f"Robot {robot.id} delivered order {order.id}")
 
-    # Send idle robots with low battery to a charger
+    # Send idle robots to a charger when the strategy says so
     def _send_robots_to_charger(self) -> None:
         for robot in self.robots:
-            is_low = robot.battery < MAX_BATTERY * CHARGE_THRESHOLD
-            if robot.status == RobotStatus.IDLE and is_low:
-                self._send_to_charger(robot)
+            path = self._find_charger_path(robot)
+            if robot.status == RobotStatus.IDLE and path is not None:
+                distance = len(path) - 1
+                if self._strategy.should_charge(robot, distance):
+                    self._send_to_charger(robot)
 
     # Send one robot to the nearest charger
     def _send_to_charger(self, robot: Robot) -> None:

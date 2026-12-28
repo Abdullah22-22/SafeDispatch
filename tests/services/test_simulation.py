@@ -3,6 +3,7 @@ from fleet.domain.order import Order, OrderStatus
 from fleet.domain.position import Position
 from fleet.domain.robot import Robot, RobotStatus
 from fleet.services.simulation import Simulation
+from fleet.services.strategies import OpportunisticStrategy
 
 
 # One street, one robot and one order
@@ -220,3 +221,19 @@ def test_delivered_order_remembers_its_tick():
     for _ in range(4):
         simulation.step()
     assert simulation.orders[0].delivered_tick == 4
+
+
+def test_opportunistic_robot_charges_when_a_charger_is_near():
+    robot = Robot(id=1, position=Position(2, 0), battery=80)
+    simulation = Simulation(
+        Grid(["C...."]), robots=[robot], orders=[], strategy=OpportunisticStrategy()
+    )
+    simulation.step()
+    assert robot.status == RobotStatus.TO_CHARGER
+
+
+def test_threshold_is_the_default_strategy():
+    robot = Robot(id=1, position=Position(2, 0), battery=80)
+    simulation = Simulation(Grid(["C...."]), robots=[robot], orders=[])
+    simulation.step()
+    assert robot.status == RobotStatus.IDLE
