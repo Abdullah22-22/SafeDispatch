@@ -27,3 +27,17 @@ def find_option(options: list[RobotOption], choice_id: str) -> RobotOption | Non
         if option.id == choice_id:
             return option
     return None
+
+
+# Check the full reply and return the chosen option, or None if it is wrong
+def validate_choice(reply: str, options: list[RobotOption]) -> RobotOption | None:
+    data = parse_reply(reply)
+    if data is None:
+        return None
+
+    reason = data.get("reason")
+    if not reason:
+        return None
+
+    choice_id = data.get("choice_id")
+    return find_option(options, choice_id)

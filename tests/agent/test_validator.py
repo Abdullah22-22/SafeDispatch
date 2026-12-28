@@ -1,5 +1,5 @@
-from fleet.agent.validator import find_option, parse_reply
 from fleet.services.dispatch_service import RobotOption
+from fleet.agent.validator import find_option, parse_reply, validate_choice
 
 
 def test_parse_reply_returns_a_dictionary():
@@ -45,3 +45,33 @@ def test_find_option_returns_none_for_unknown_id():
 
 def test_find_option_returns_none_for_empty_list():
     assert find_option([], "R1") is None
+
+
+def test_validate_choice_returns_the_chosen_option():
+    options = make_options()
+    reply = '{"choice_id": "R2", "reason": "It keeps R1 free."}'
+    assert validate_choice(reply, options) == options[1]
+
+
+def test_validate_choice_returns_none_for_bad_json():
+    assert validate_choice("I choose R2", make_options()) is None
+
+
+def test_validate_choice_returns_none_for_unknown_id():
+    reply = '{"choice_id": "R9", "reason": "Closest robot."}'
+    assert validate_choice(reply, make_options()) is None
+
+
+def test_validate_choice_returns_none_when_choice_id_is_missing():
+    reply = '{"reason": "Closest robot."}'
+    assert validate_choice(reply, make_options()) is None
+
+
+def test_validate_choice_returns_none_when_reason_is_missing():
+    reply = '{"choice_id": "R2"}'
+    assert validate_choice(reply, make_options()) is None
+
+
+def test_validate_choice_returns_none_for_empty_reason():
+    reply = '{"choice_id": "R2", "reason": ""}'
+    assert validate_choice(reply, make_options()) is None
