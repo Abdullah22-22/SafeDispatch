@@ -252,3 +252,9 @@ def test_run_stops_at_the_tick_limit():
     simulation = Simulation(Grid(["C..#."]), robots=[robot], orders=[order])
     simulation.run(tick_limit=10)
     assert simulation.tick == 10
+
+
+def test_simulation_remembers_the_lowest_battery():
+    simulation = make_simulation()
+    simulation.run(tick_limit=100)
+    assert simulation.lowest_battery == 96

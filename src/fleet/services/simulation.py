@@ -35,6 +35,7 @@ class Simulation:
         self.orders = orders
         self.chargers = make_chargers(grid.chargers, CHARGER_SLOTS)
         self.tick = 0
+        self.lowest_battery = MAX_BATTERY
         self.events: list[str] = []
         self._dispatch = DispatchService(grid, robots)
         self._chooser = GreedyChooser()
@@ -128,6 +129,8 @@ class Simulation:
             if path:
                 next_cell = path.pop(0)
                 robot.move_to(next_cell, BATTERY_PER_STEP)
+                if robot.battery < self.lowest_battery:
+                    self.lowest_battery = robot.battery
 
     # Check which robots finished their path
     def _handle_arrivals(self) -> None:
