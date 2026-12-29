@@ -4,6 +4,7 @@ from fleet.domain.position import Position
 from fleet.domain.robot import Robot, RobotStatus
 from fleet.services.simulation import Simulation
 from fleet.services.strategies import OpportunisticStrategy
+from fleet.agent.ai_chooser import AIChooser
 
 
 # One street, one robot and one order
@@ -258,3 +259,42 @@ def test_simulation_remembers_the_lowest_battery():
     simulation = make_simulation()
     simulation.run(tick_limit=100)
     assert simulation.lowest_battery == 96
+
+
+class FakeClient:
+    def __init__(self, reply: str) -> None:
+        self.reply = reply
+
+    def ask(self, prompt: str) -> str:
+        return self.reply
+
+
+def test_simulation_uses_the_robot_the_ai_chose():
+    grid = Grid(["C........"])
+    far_robot = Robot(id=1, position=Position(8, 0), battery=100)
+    near_robot = Robot(id=2, position=Position(2, 0), battery=100)
+    order = Order(id=1, pickup=Position(3, 0), dropoff=Position(5, 0), created_tick=0)
+    client = FakeClient('{"choice_id": "R1", "reason": "It keeps R2 free."}')
+    simulation = Simulation(
+        grid,
+        robots=[far_robot, near_robot],
+        orders=[order],
+        chooser=AIChooser(client),
+    )
+    simulation.step()
+    assert far_robot.current_order == order
+    assert near_robot.current_order is None
+
+
+def test_simulation_finishes_when_the_ai_reply_is_wrong():
+    grid = Grid(["....C"])
+    robot = Robot(id=1, position=Position(0, 0), battery=100)
+    order = Order(id=1, pickup=Position(2, 0), dropoff=Position(4, 0), created_tick=0)
+    simulation = Simulation(
+        grid,
+        robots=[robot],
+        orders=[order],
+        chooser=AIChooser(FakeClient("I do not know")),
+    )
+    simulation.run(tick_limit=100)
+    assert order.status == OrderStatus.DELIVERED
