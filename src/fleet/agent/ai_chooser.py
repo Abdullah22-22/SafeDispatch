@@ -14,6 +14,9 @@ class AIChooser:
 
     # Choose one robot from the safe options
     def choose(self, options: list[RobotOption]) -> RobotOption:
+        if len(options) == 1:
+            return options[0]
+
         prompt = build_prompt(options)
 
         try:

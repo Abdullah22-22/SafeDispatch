@@ -56,3 +56,10 @@ def test_ai_chooser_takes_first_option_for_unknown_robot():
 def test_ai_chooser_takes_first_option_when_the_client_fails():
     options = make_options()
     assert AIChooser(BrokenClient()).choose(options) == options[0]
+
+
+def test_ai_chooser_does_not_ask_when_there_is_one_robot():
+    only_option = make_options()[0]
+    client = FakeClient('{"choice_id": "R1", "reason": "Only robot."}')
+    assert AIChooser(client).choose([only_option]) == only_option
+    assert client.last_prompt == ""
