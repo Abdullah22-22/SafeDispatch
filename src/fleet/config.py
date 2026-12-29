@@ -22,3 +22,6 @@ TICK_LIMIT = 500
 
 # Console
 FRAME_DELAY = 0.3
+
+# AI
+AI_MODEL = "gemini-3.5-flash-lite"
