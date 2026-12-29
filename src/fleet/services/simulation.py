@@ -1,3 +1,4 @@
+from fleet.agent.ai_chooser import AIChooser
 from fleet.algorithms.pathfinding import bfs
 from fleet.config import (
     BATTERY_PER_STEP,
@@ -14,7 +15,6 @@ from fleet.services.charging_service import make_chargers
 from fleet.services.choosers import GreedyChooser
 from fleet.services.dispatch_service import DispatchService
 from fleet.services.strategies import OpportunisticStrategy, ThresholdStrategy
-from fleet.agent.ai_chooser import AIChooser
 
 
 # =========================
@@ -24,13 +24,18 @@ from fleet.agent.ai_chooser import AIChooser
 # and charges them
 # =========================
 class Simulation:
+    # Prepare the simulation with a strategy and a chooser
     def __init__(
         self,
         grid: Grid,
         robots: list[Robot],
         orders: list[Order],
         strategy: ThresholdStrategy | OpportunisticStrategy = ThresholdStrategy(),
+        chooser: GreedyChooser | AIChooser | None = None,
     ) -> None:
+        if chooser is None:
+            chooser = GreedyChooser()
+
         self.grid = grid
         self.robots = robots
         self.orders = orders
@@ -39,7 +44,7 @@ class Simulation:
         self.lowest_battery = MAX_BATTERY
         self.events: list[str] = []
         self._dispatch = DispatchService(grid, robots)
-        self._chooser = GreedyChooser()
+        self._chooser = chooser
         self._strategy = strategy
 
         # The cells each robot still has to visit
@@ -220,31 +225,3 @@ class Simulation:
                 robot.charge(CHARGE_PER_TICK, MAX_BATTERY)
                 if robot.battery == MAX_BATTERY:
                     self._stop_charging(robot)
-
-    # Prepare the simulation with a strategy and a chooser
-    def __init__(
-        self,
-        grid: Grid,
-        robots: list[Robot],
-        orders: list[Order],
-        strategy: ThresholdStrategy | OpportunisticStrategy = ThresholdStrategy(),
-        chooser: GreedyChooser | AIChooser | None = None,
-    ) -> None:
-        if chooser is None:
-            chooser = GreedyChooser()
-
-        self.grid = grid
-        self.robots = robots
-        self.orders = orders
-        self.chargers = make_chargers(grid.chargers, CHARGER_SLOTS)
-        self.tick = 0
-        self.lowest_battery = MAX_BATTERY
-        self.events: list[str] = []
-        self._dispatch = DispatchService(grid, robots)
-        self._chooser = chooser
-        self._strategy = strategy
-
-        # The cells each robot still has to visit
-        self._paths: dict[int, list[Position]] = {}
-        for robot in robots:
-            self._paths[robot.id] = []
