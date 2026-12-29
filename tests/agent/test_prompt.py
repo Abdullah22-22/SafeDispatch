@@ -28,3 +28,8 @@ def test_build_prompt_asks_for_choice_and_reason():
     prompt = build_prompt(make_options())
     assert "choice_id" in prompt
     assert "reason" in prompt
+
+
+def test_build_prompt_tells_the_ai_the_goal():
+    prompt = build_prompt(make_options())
+    assert "lowest average delivery time" in prompt

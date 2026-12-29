@@ -8,6 +8,7 @@ from fleet.services.dispatch_service import RobotOption
 # =========================
 
 INSTRUCTIONS = """You choose one robot for a delivery order.
+The goal is the lowest average delivery time for all orders.
 All the robots in the list are safe.
 Choose exactly one robot and give a short reason.
 Reply with JSON only, in this format:
