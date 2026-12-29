@@ -1,4 +1,7 @@
-from fleet.config import AI_MODEL
+from dotenv import load_dotenv
+from google import genai
+
+from fleet.config import AI_MODEL, AI_TIMEOUT
 
 
 # =========================
@@ -14,3 +17,10 @@ class LLMClient:
     def ask(self, prompt: str) -> str:
         answer = self._gemini.interactions.create(model=AI_MODEL, input=prompt)
         return answer.output_text
+
+
+# Open the connection to Gemini with the key from .env
+def make_gemini() -> genai.Client:
+    load_dotenv()
+    client = genai.Client(http_options={"timeout": AI_TIMEOUT})
+    return client

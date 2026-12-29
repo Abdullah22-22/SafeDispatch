@@ -25,3 +25,4 @@ FRAME_DELAY = 0.3
 
 # AI
 AI_MODEL = "gemini-3.5-flash-lite"
+AI_TIMEOUT = 15000
