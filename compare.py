@@ -12,6 +12,7 @@ from fleet.repositories.robot_repository import FileRobotRepository
 from fleet.services.metrics import average_delivery_time, count_orders
 from fleet.services.simulation import Simulation
 from fleet.services.strategies import OpportunisticStrategy, ThresholdStrategy
+from fleet.agent.ai_chooser import AIChooser
 
 MAP_FILE = Path("data/helsinki_center.txt")
 ROBOT_FILE = Path("data/robots.csv")
@@ -21,13 +22,15 @@ BUSY_FILE = Path("data/orders_busy.csv")
 
 # Load fresh data, run one strategy to the end and return the simulation
 def run_strategy(
-    order_file: Path, strategy: ThresholdStrategy | OpportunisticStrategy
+    order_file: Path,
+    strategy: ThresholdStrategy | OpportunisticStrategy,
+    chooser: AIChooser | None = None,
 ) -> Simulation:
     grid = FileMapRepository(MAP_FILE).load()
     robots = FileRobotRepository(ROBOT_FILE).load()
     orders = FileOrderRepository(order_file).load()
 
-    simulation = Simulation(grid, robots, orders, strategy)
+    simulation = Simulation(grid, robots, orders, strategy, chooser)
     simulation.run(TICK_LIMIT)
     return simulation
 
