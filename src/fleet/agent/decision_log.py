@@ -34,3 +34,14 @@ def count_decisions(decisions: list[Decision], status: DecisionStatus) -> int:
         if decision.status == status:
             count += 1
     return count
+
+
+# Find the average number of seconds for one decision
+def average_decision_time(decisions: list[Decision]) -> float:
+    if decisions == []:
+        return 0
+
+    total_seconds = 0
+    for decision in decisions:
+        total_seconds += decision.seconds
+    return total_seconds / len(decisions)

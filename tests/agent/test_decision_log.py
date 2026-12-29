@@ -1,4 +1,9 @@
-from fleet.agent.decision_log import Decision, DecisionStatus, count_decisions
+from fleet.agent.decision_log import (
+    Decision,
+    DecisionStatus,
+    average_decision_time,
+    count_decisions,
+)
 from fleet.services.dispatch_service import RobotOption
 
 
@@ -28,3 +33,15 @@ def test_count_decisions_is_zero_when_nothing_matches():
 
 def test_count_decisions_is_zero_for_empty_list():
     assert count_decisions([], DecisionStatus.VALID) == 0
+
+
+def test_average_decision_time():
+    decisions = [
+        make_decision(DecisionStatus.VALID, seconds=1.0),
+        make_decision(DecisionStatus.VALID, seconds=3.0),
+    ]
+    assert average_decision_time(decisions) == 2.0
+
+
+def test_average_decision_time_is_zero_for_empty_list():
+    assert average_decision_time([]) == 0
