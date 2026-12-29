@@ -1,6 +1,7 @@
 from fleet.agent.ai_chooser import AIChooser
 from fleet.agent.prompt import build_prompt
 from fleet.services.dispatch_service import RobotOption
+import time
 
 
 class FakeClient:
@@ -63,3 +64,11 @@ def test_ai_chooser_does_not_ask_when_there_is_one_robot():
     client = FakeClient('{"choice_id": "R1", "reason": "Only robot."}')
     assert AIChooser(client).choose([only_option]) == only_option
     assert client.last_prompt == ""
+
+
+def test_ai_chooser_waits_before_it_asks():
+    client = FakeClient('{"choice_id": "R2", "reason": "It keeps R1 free."}')
+    chooser = AIChooser(client, delay=0.1)
+    start = time.perf_counter()
+    chooser.choose(make_options())
+    assert time.perf_counter() - start >= 0.05
