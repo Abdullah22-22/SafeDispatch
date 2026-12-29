@@ -2,6 +2,7 @@ from fleet.agent.ai_chooser import AIChooser
 from fleet.agent.prompt import build_prompt
 from fleet.services.dispatch_service import RobotOption
 import time
+from fleet.agent.decision_log import DecisionStatus
 
 
 class FakeClient:
@@ -72,3 +73,36 @@ def test_ai_chooser_waits_before_it_asks():
     start = time.perf_counter()
     chooser.choose(make_options())
     assert time.perf_counter() - start >= 0.05
+
+
+def test_ai_chooser_saves_a_valid_decision():
+    options = make_options()
+    reply = '{"choice_id": "R2", "reason": "It keeps R1 free."}'
+    chooser = AIChooser(FakeClient(reply))
+    chooser.choose(options)
+    decision = chooser.decisions[0]
+    assert decision.options == options
+    assert decision.choice == options[1]
+    assert decision.reply == reply
+    assert decision.status == DecisionStatus.VALID
+    assert decision.seconds >= 0
+
+
+def test_ai_chooser_saves_an_invalid_decision():
+    options = make_options()
+    chooser = AIChooser(FakeClient("I choose R2"))
+    chooser.choose(options)
+    assert chooser.decisions[0].status == DecisionStatus.INVALID
+    assert chooser.decisions[0].choice == options[0]
+
+
+def test_ai_chooser_saves_a_failed_decision():
+    chooser = AIChooser(BrokenClient())
+    chooser.choose(make_options())
+    assert chooser.decisions[0].status == DecisionStatus.FAILED
+
+
+def test_ai_chooser_saves_nothing_when_it_does_not_ask():
+    chooser = AIChooser(FakeClient(""))
+    chooser.choose([make_options()[0]])
+    assert chooser.decisions == []
