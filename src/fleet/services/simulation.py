@@ -1,4 +1,3 @@
-from fleet.agent.ai_chooser import AIChooser
 from fleet.algorithms.pathfinding import bfs
 from fleet.config import (
     BATTERY_PER_STEP,
@@ -12,7 +11,7 @@ from fleet.domain.order import Order, OrderStatus
 from fleet.domain.position import Position
 from fleet.domain.robot import Robot, RobotStatus
 from fleet.services.charging_service import make_chargers
-from fleet.services.choosers import GreedyChooser
+from fleet.services.choosers import Chooser, GreedyChooser
 from fleet.services.dispatch_service import DispatchService
 from fleet.services.strategies import OpportunisticStrategy, ThresholdStrategy
 
@@ -31,7 +30,7 @@ class Simulation:
         robots: list[Robot],
         orders: list[Order],
         strategy: ThresholdStrategy | OpportunisticStrategy = ThresholdStrategy(),
-        chooser: GreedyChooser | AIChooser | None = None,
+        chooser: Chooser | None = None,
     ) -> None:
         if chooser is None:
             chooser = GreedyChooser()
