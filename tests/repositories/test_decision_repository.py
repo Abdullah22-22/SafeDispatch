@@ -1,5 +1,11 @@
+import json
+from pathlib import Path
+
 from fleet.agent.decision_log import Decision, DecisionStatus
-from fleet.repositories.decision_repository import decision_to_dict
+from fleet.repositories.decision_repository import (
+    FileDecisionRepository,
+    decision_to_dict,
+)
 from fleet.services.dispatch_service import RobotOption
 
 
@@ -30,3 +36,17 @@ def test_decision_to_dict_keeps_the_reply_status_and_time():
     assert data["reply"] == "I choose R2"
     assert data["status"] == "invalid"
     assert data["seconds"] == 1.5
+
+
+def test_save_writes_every_decision(tmp_path: Path):
+    path = tmp_path / "decisions.json"
+    decision = make_decision()
+    FileDecisionRepository(path).save([decision, decision])
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data == [decision_to_dict(decision), decision_to_dict(decision)]
+
+
+def test_save_writes_an_empty_list(tmp_path: Path):
+    path = tmp_path / "decisions.json"
+    FileDecisionRepository(path).save([])
+    assert json.loads(path.read_text(encoding="utf-8")) == []
