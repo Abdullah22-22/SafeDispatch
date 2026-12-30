@@ -2,7 +2,7 @@
 
 ![Tests](https://github.com/Abdullah22-22/SafeDispatch/actions/workflows/tests.yml/badge.svg)
 
-> **Status: in progress.** Sprint 1, Sprint 2 and Sprint 3 are done. Sprint 4 is next.
+> **Status:** the first version is ready. Sprint 1 to Sprint 4 are done.
 
 SafeDispatch is a Python simulation of delivery robots on a city map. The robots pick up orders, deliver them and charge their own batteries.
 
@@ -92,6 +92,12 @@ Run the tests:
 pytest
 ```
 
+Run the tests with coverage:
+
+```bash
+pytest --cov=fleet
+```
+
 Compare Greedy with the AI. This needs a Gemini API key in a file with the name `.env`:
 
 ```
@@ -101,6 +107,8 @@ GEMINI_API_KEY=your-key
 ```bash
 python compare_ai.py
 ```
+
+This also saves every AI decision in the `data` folder, so you can read why the AI chose a robot.
 
 You can change the map, the robots and the orders in the `data` folder.
 
@@ -143,8 +151,13 @@ An AI chooses the robot from the safe options, with a check for every reply and 
 
 Read the full report: [Sprint 3 Report](docs/sprint-3-report.md)
 
-### Sprint 4: Next
-Clean up and test coverage. The tests already run on GitHub after every push.
+### Sprint 4: Done
+Clean up, test coverage of 99%, and a file with every AI decision. The tests run on GitHub after every push.
+
+Read the full report: [Sprint 4 Report](docs/sprint-4-report.md)
+
+### Next Steps
+A SQL database for the orders and the results, and a small web page that shows the map.
 
 ## Known Limits
 * The map is simple and does not show real streets.
