@@ -44,8 +44,7 @@ class AIChooser:
         self._save_decision(options, choice, reply, DecisionStatus.VALID, seconds)
         return choice
 
-        # Save one decision in the list
-
+    # Save one decision in the list
     def _save_decision(
         self,
         options: list[RobotOption],
