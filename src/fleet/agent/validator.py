@@ -7,10 +7,27 @@ from fleet.services.dispatch_service import RobotOption
 # =========================
 
 
+# Take only the JSON part of the reply
+def extract_json(reply: str) -> str:
+    left = 0
+    right = len(reply) - 1
+
+    while left < right and reply[left] != "{":
+        left += 1
+
+    while left < right and reply[right] != "}":
+        right -= 1
+
+    if left == right:
+        return reply
+
+    return reply[left : right + 1]
+
+
 # Turn the reply text into a dictionary, or None if it is wrong
 def parse_reply(reply: str) -> dict | None:
     try:
-        data = json.loads(reply)
+        data = json.loads(extract_json(reply))
     except json.JSONDecodeError:
         return None
 

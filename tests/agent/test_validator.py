@@ -1,5 +1,10 @@
 from fleet.services.dispatch_service import RobotOption
-from fleet.agent.validator import find_option, parse_reply, validate_choice
+from fleet.agent.validator import (
+    extract_json,
+    find_option,
+    parse_reply,
+    validate_choice,
+)
 
 
 def test_parse_reply_returns_a_dictionary():
@@ -75,3 +80,21 @@ def test_validate_choice_returns_none_when_reason_is_missing():
 def test_validate_choice_returns_none_for_empty_reason():
     reply = '{"choice_id": "R2", "reason": ""}'
     assert validate_choice(reply, make_options()) is None
+
+
+def test_extract_json_removes_code_marks():
+    reply = '```json\n{"choice_id": "R2"}\n```'
+    assert extract_json(reply) == '{"choice_id": "R2"}'
+
+
+def test_extract_json_keeps_a_clean_reply():
+    assert extract_json('{"choice_id": "R2"}') == '{"choice_id": "R2"}'
+
+
+def test_extract_json_keeps_text_without_json():
+    assert extract_json("I choose R2") == "I choose R2"
+
+
+def test_parse_reply_reads_json_inside_code_marks():
+    reply = '```json\n{"choice_id": "R2"}\n```'
+    assert parse_reply(reply) == {"choice_id": "R2"}
